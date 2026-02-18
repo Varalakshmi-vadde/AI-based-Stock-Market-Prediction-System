@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Prediction</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc; /* Slate 50 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background-color: #1e293b; /* Slate 800 */
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            color: #38bdf8; /* Sky 400 */
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #94a3b8; /* Slate 400 */
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 1rem;
+            background-color: #334155; /* Slate 700 */
+            border: 1px solid #475569; /* Slate 600 */
+            border-radius: 6px;
+            color: white;
+            box-sizing: border-box; /* Ensure padding doesn't affect width */
+        }
+        input:focus {
+            outline: none;
+            border-color: #38bdf8;
+            ring: 2px solid #38bdf8;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #38bdf8;
+            color: #0f172a;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0ea5e9;
+        }
+        .result {
+            margin-top: 16px;
+            padding: 12px;
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Stock Prediction</h1>
+        <label>Stock Symbol</label>
+        <input type="text" id="symbol" placeholder="AAPL / TSLA" />
+        <label>Open Price</label>
+        <input type="number" id="open" step="0.01" />
+        <label>High Price</label>
+        <input type="number" id="high" step="0.01" />
+        <label>Low Price</label>
+        <input type="number" id="low" step="0.01" />
+        <label>Volume</label>
+        <input type="number" id="volume" />
+        <button onclick="predictStock()">Predict</button>
+        <div class="result" id="result">Prediction will appear here</div>
+    </div>
+    <script>
+        async function predictStock() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerText = 'Predicting...';
+            
+            const data = {
+                symbol: document.getElementById('symbol').value,
+                open: parseFloat(document.getElementById('open').value),
+                high: parseFloat(document.getElementById('high').value),
+                low: parseFloat(document.getElementById('low').value),
+                volume: parseInt(document.getElementById('volume').value)
+            };
+
+            // Basic validation
+            if (!data.symbol || isNaN(data.open) || isNaN(data.high) || isNaN(data.low) || isNaN(data.volume)) {
+                resultDiv.innerText = 'Please fill in all fields correctly.';
+                return;
+            }
+
+            // This expects a backend API running (Flask/FastAPI)
+            try {
+                const response = await fetch('http://127.0.0.1:5000/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const result = await response.json();
+                resultDiv.innerText = `Predicted Price: $${result.prediction.toFixed(2)}`;
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerText = 'Backend not running / API error. Make sure app.py is running.';
+            }
+        }
+    </script>
+</body>
+</html>
